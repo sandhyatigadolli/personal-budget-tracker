@@ -8,10 +8,10 @@ A full-stack web app to record income and expenses, set spending goals and view 
 - Each user can access only their own data
 - Password reset with a hashed, 15-minute, single-use token (development mode)
 - Add, edit and delete income entries and expenses
-- Weekly or monthly periods for income and expenses
-- Spending goals, with a warning when a new expense exceeds the goal
+- Weekly or monthly periods: expenses and goals use Monday to Sunday or the calendar month; income runs from its chosen start date
+- Spending goals (one per period), with a warning when spending goes above the goal
 - Dashboard with spending totals and charts
-- Expense report with a category pie chart
+- Expense report with a category pie chart and a next-month estimate from a straight-line trend (needs two months of data)
 
 ## Tech Stack
 
@@ -61,10 +61,15 @@ frontend/src/
 - Node.js 18 or later, with npm
 - MySQL 8
 
-### 1. Create the database
+### 1. Clone and create the database
+
+```bash
+git clone https://github.com/sandhyatigadolli/personal-budget-tracker.git
+cd personal-budget-tracker
+```
 
 ```sql
-CREATE DATABASE expense_tracker;
+CREATE DATABASE personal_budget_tracker;
 ```
 
 ### 2. Run the backend
@@ -73,7 +78,7 @@ macOS / Linux:
 
 ```bash
 cd backend/backend
-export DB_URL=jdbc:mysql://localhost:3306/expense_tracker
+export DB_URL=jdbc:mysql://localhost:3306/personal_budget_tracker
 export DB_USERNAME=your_user
 export DB_PASSWORD=your_password
 export JWT_SECRET=replace_with_a_random_string_of_32_or_more_characters
@@ -84,7 +89,7 @@ Windows PowerShell:
 
 ```powershell
 cd backend\backend
-$env:DB_URL="jdbc:mysql://localhost:3306/expense_tracker"
+$env:DB_URL="jdbc:mysql://localhost:3306/personal_budget_tracker"
 $env:DB_USERNAME="your_user"
 $env:DB_PASSWORD="your_password"
 $env:JWT_SECRET="replace_with_a_random_string_of_32_or_more_characters"
@@ -126,13 +131,20 @@ All endpoints except signup, login and password reset need `Authorization: Beare
 | Goals | `POST /api/goals`; `GET /api/goals/user/{userId}`; `GET /api/goals/user/{userId}/period`; `PUT`, `DELETE /api/goals/{id}` |
 | Dashboard | `GET /api/dashboard/{summary, daily, monthly, yearly, category}/{userId}` |
 | Summary | `GET /api/summary?type=WEEKLY` or `MONTHLY` |
+| ML (needs external service) | `GET /api/ml/suggested-goal`, `/detect-anomaly` |
 
-## Database Tables
+## Database
 
-- `users`: name, email (unique), phone, password hash
-- `income`: amount, type, period, start and end date, user id
-- `expenses`: amount, type, period, start and end date, date, user id
-- `goals`: amount, period, start and end date, user id
+You only create an empty database. On startup, Hibernate reads the `@Entity` classes in `model/` and creates or updates the tables (`spring.jpa.hibernate.ddl-auto=update`).
+
+| Table | Stores |
+| --- | --- |
+| `users` | name, email (unique), phone, password hash, reset token hash and expiry |
+| `income` | amount, type, description, period, start and end date, user id |
+| `expenses` | amount, type, description, period, start and end date, spent date, user id |
+| `goals` | amount, period, start and end date, user id; unique per user, period and start date |
+
+Records link to a user through `user_id`. Ownership is enforced in the application; there are no foreign key constraints yet.
 
 ## Design Decisions
 
@@ -155,6 +167,8 @@ All endpoints except signup, login and password reset need `Authorization: Beare
 
 - Email delivery for reset links, and rate limiting
 - Idempotency keys for create requests
+- Foreign keys and versioned database migrations (Flyway)
+- Show income and remaining balance on the dashboard
 - Docker Compose setup and deployment
 
 ## Author
