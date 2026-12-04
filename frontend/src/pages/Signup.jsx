@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import { API_URL as BACKEND } from "../services/api";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ const handleSignup = async () => {
   if (!validateForm()) return;
 
   try {
-    const res = await fetch("http://localhost:8080/api/auth/signup", {
+    const res = await fetch(`${BACKEND}/auth/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -20,6 +20,7 @@ import {
 import { Edit, Delete } from "@mui/icons-material";
 import axios from "axios";
 import { periodRange, toDateString } from "../services/dates";
+import { API_URL as BACKEND } from "../services/api";
 
 export default function AddExpense() {
   const [amount, setAmount] = useState("");
@@ -36,8 +37,8 @@ export default function AddExpense() {
   const { user } = useContext(AuthContext);
   const userId = user?.userId || user?.id;
 
-  const API_URL = "http://localhost:8080/api/expenses";
-  const INCOME_API = "http://localhost:8080/api/incomes";
+  const API_URL = `${BACKEND}/expenses`;
+  const INCOME_API = `${BACKEND}/incomes`;
 
   const fetchExpenses = async () => {
   if (!userId) return;
@@ -134,7 +135,7 @@ const handleAddExpense = async () => {
 
     // Warn if spending in this period is now above the goal
     try {
-      const goal = (await axios.get(`http://localhost:8080/api/goals/user/${userId}/period`,
+      const goal = (await axios.get(`${BACKEND}/goals/user/${userId}/period`,
         { params: { period, startDate } })).data;
       if (goal) {
         const spent = (await axios.get(`${API_URL}/user/${userId}/total`,

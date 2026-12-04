@@ -23,6 +23,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import axios from "axios";
+import { API_URL as BACKEND } from "../services/api";
 
 
 
@@ -95,7 +96,7 @@ useEffect(() => {
   const fetchExpenses = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:8080/api/expenses/user/${userId}`
+        `${BACKEND}/expenses/user/${userId}`
       );
       setExpenses(Array.isArray(response.data) ? response.data : []);
     } catch (error) {

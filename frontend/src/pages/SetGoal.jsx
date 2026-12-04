@@ -20,6 +20,7 @@ import {
 import { Edit, Delete } from "@mui/icons-material";
 import axios from "axios";
 import { periodRange, toDateString } from "../services/dates";
+import { API_URL as BACKEND } from "../services/api";
 
 
 
@@ -31,8 +32,8 @@ const userId = user?.id || user?.userId;
   const [period, setPeriod] = useState("");
   const [forDate, setForDate] = useState(() => toDateString(new Date()));
   const { startDate, endDate } = periodRange(period, forDate);
-  const API_BASE_URL = "http://localhost:8080/api/goals"; 
-  const INCOME_API = "http://localhost:8080/api/incomes";
+  const API_BASE_URL = `${BACKEND}/goals`; 
+  const INCOME_API = `${BACKEND}/incomes`;
 
   const fetchLatestIncome = async () => {
 
@@ -89,7 +90,7 @@ async () => {
 
     const response =
       await axios.get(
-`http://localhost:8080/api/expenses/user/${userId}/total`,
+`${BACKEND}/expenses/user/${userId}/total`,
 {
   params: {
     startDate,

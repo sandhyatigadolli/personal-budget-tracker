@@ -28,6 +28,9 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom random = new SecureRandom();
 
+    @org.springframework.beans.factory.annotation.Value("${app.frontend-url:http://localhost:3000}")
+    private String frontendUrl;
+
     public PasswordResetService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -45,7 +48,7 @@ public class PasswordResetService {
             user.setResetTokenExpiry(Instant.now().plus(15, ChronoUnit.MINUTES));
 
             // DEVELOPMENT ONLY: a deployed app must email this link instead of logging it
-            log.info("Password reset link: http://localhost:3000/forgot-password?token={}", token);
+            log.info("Password reset link: {}/forgot-password?token={}", frontendUrl, token);
         });
     }
 

@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import axios from "axios";
+import { API_URL as BACKEND } from "../services/api";
 
 export default function AddIncome() {
   const { user } = useContext(AuthContext);
@@ -41,8 +42,8 @@ useEffect(() => {
 
   const fetchIncomes = async () => {
     try {
-      // const res = await axios.get("http://localhost:8080/api/incomes");
-      const res = await axios.get(`http://localhost:8080/api/incomes/user/${userId}`);
+      // const res = await axios.get(`${BACKEND}/incomes`);
+      const res = await axios.get(`${BACKEND}/incomes/user/${userId}`);
       setIncomes(res.data);
     } catch (err) {
       console.error(err);
@@ -85,10 +86,10 @@ useEffect(() => {
     try {
       if (editIndex !== null && incomes[editIndex].id) {
         // Update
-        await axios.put(`http://localhost:8080/api/incomes/${incomes[editIndex].id}`, incomeData);
+        await axios.put(`${BACKEND}/incomes/${incomes[editIndex].id}`, incomeData);
       } else {
         // Add
-        await axios.post("http://localhost:8080/api/incomes", incomeData);
+        await axios.post(`${BACKEND}/incomes`, incomeData);
       }
 
       await fetchIncomes();
@@ -109,7 +110,7 @@ useEffect(() => {
 
   const handleDelete = async (index) => {
     try {
-      await axios.delete(`http://localhost:8080/api/incomes/${incomes[index].id}`);
+      await axios.delete(`${BACKEND}/incomes/${incomes[index].id}`);
       await fetchIncomes();
     } catch (err) {
       console.error(err);
