@@ -1,0 +1,162 @@
+# Personal Budget Tracker
+
+A full-stack web app to record income and expenses, set spending goals and view spending on a dashboard and report.
+
+## Features
+
+- Sign up and log in with JWT authentication; passwords hashed using BCrypt
+- Each user can access only their own data
+- Password reset with a hashed, 15-minute, single-use token (development mode)
+- Add, edit and delete income entries and expenses
+- Weekly or monthly periods for income and expenses
+- Spending goals, with a warning when a new expense exceeds the goal
+- Dashboard with spending totals and charts
+- Expense report with a category pie chart
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, React Router, Material UI, Recharts, Axios |
+| Backend | Java 17, Spring Boot 3.2, Spring Security, Spring Data JPA |
+| Database | MySQL |
+| Auth | Stateless JWT (24-hour expiry), Spring Security |
+| Build | Maven, npm |
+
+## Architecture
+
+```
+React (localhost:3000)
+        |  REST / JSON
+        v
+Spring Boot (localhost:8080)
+  Controller -> Service -> Repository (JPA)
+        |
+        v
+      MySQL
+```
+
+## Project Structure
+
+```
+backend/backend/src/main/java/com/expensetracker/backend/
+  config/       security and CORS
+  controller/   REST endpoints
+  service/      business logic
+  repository/   database queries
+  model/        JPA entities
+  security/     JWT utility and filter
+  dto/          response objects
+frontend/src/
+  pages/        screens
+  context/      login state
+  services/     API calls
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Java 17 or later
+- Node.js 18 or later, with npm
+- MySQL 8
+
+### 1. Create the database
+
+```sql
+CREATE DATABASE expense_tracker;
+```
+
+### 2. Run the backend
+
+macOS / Linux:
+
+```bash
+cd backend/backend
+export DB_URL=jdbc:mysql://localhost:3306/expense_tracker
+export DB_USERNAME=your_user
+export DB_PASSWORD=your_password
+export JWT_SECRET=replace_with_a_random_string_of_32_or_more_characters
+./mvnw spring-boot:run
+```
+
+Windows PowerShell:
+
+```powershell
+cd backend\backend
+$env:DB_URL="jdbc:mysql://localhost:3306/expense_tracker"
+$env:DB_USERNAME="your_user"
+$env:DB_PASSWORD="your_password"
+$env:JWT_SECRET="replace_with_a_random_string_of_32_or_more_characters"
+.\mvnw.cmd spring-boot:run
+```
+
+Hibernate creates or updates the tables on startup. The API runs on `http://localhost:8080`.
+
+### 3. Run the frontend
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Open `http://localhost:3000`.
+
+### Password reset in development
+
+No email service is connected. After "Forgot Password", copy the reset link from the backend console.
+
+### Tests
+
+```bash
+cd backend/backend && ./mvnw test      # uses an in-memory H2 database
+cd frontend && npm test -- --watchAll=false
+```
+
+## API Overview
+
+All endpoints except signup, login and password reset need `Authorization: Bearer <token>`.
+
+| Area | Method and path |
+| --- | --- |
+| Auth | `POST /api/auth/signup`, `/login`, `/forgot-password`, `/reset-password`; `GET /api/auth/profile/me` |
+| Income | `POST /api/incomes`; `GET /api/incomes/user/{userId}`; `PUT`, `DELETE /api/incomes/{id}` |
+| Expenses | `POST /api/expenses`; `GET /api/expenses/user/{userId}`; `GET /api/expenses/user/{userId}/total`; `PUT`, `DELETE /api/expenses/{id}` |
+| Goals | `POST /api/goals`; `GET /api/goals/user/{userId}`; `GET /api/goals/user/{userId}/period`; `PUT`, `DELETE /api/goals/{id}` |
+| Dashboard | `GET /api/dashboard/{summary, daily, monthly, yearly, category}/{userId}` |
+| Summary | `GET /api/summary?type=WEEKLY` or `MONTHLY` |
+
+## Database Tables
+
+- `users`: name, email (unique), phone, password hash
+- `income`: amount, type, period, start and end date, user id
+- `expenses`: amount, type, period, start and end date, date, user id
+- `goals`: amount, period, start and end date, user id
+
+## Design Decisions
+
+- The user id is read from the verified token, never trusted from the request body
+- A database unique constraint prevents two goals for the same period, even with concurrent requests
+- Only a hash of each password reset token is stored
+- Dashboard totals are based on the day the money was spent
+
+## Known Limitations
+
+- The token is kept in `localStorage`, so a cross-site scripting flaw could expose it
+- Tokens cannot be revoked before expiry, including after a password reset
+- No rate limiting on login or password reset
+- Reset links are logged, not emailed
+- Creating expenses and income is not idempotent: a retried request creates a duplicate
+- API URL and allowed origin are fixed to localhost
+- `/api/ml` endpoints expect a separate service on port 8000 that is not in this repository
+
+## Planned Improvements
+
+- Email delivery for reset links, and rate limiting
+- Idempotency keys for create requests
+- Docker Compose setup and deployment
+
+## Author
+
+Sandhya Tigadolli ([GitHub](https://github.com/sandhyatigadolli))
