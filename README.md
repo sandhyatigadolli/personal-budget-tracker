@@ -2,6 +2,10 @@
 
 A full-stack web app to record income and expenses, set spending goals and view spending on a dashboard and report.
 
+**Live demo:** https://personal-budget-tracker1.onrender.com
+
+> The backend runs on a free plan, so the first request after a break may take a minute or more. Please use demo data only.
+
 ## Features
 
 - Sign up and log in with JWT authentication; passwords hashed using BCrypt
@@ -19,21 +23,21 @@ A full-stack web app to record income and expenses, set spending goals and view 
 | --- | --- |
 | Frontend | React 19, React Router, Material UI, Recharts, Axios |
 | Backend | Java 17, Spring Boot 3.2, Spring Security, Spring Data JPA |
-| Database | MySQL |
+| Database | MySQL locally; TiDB Cloud (MySQL-compatible) in the live demo |
 | Auth | Stateless JWT (24-hour expiry), Spring Security |
-| Build | Maven, npm |
+| Build and deployment | Maven, npm, Docker, Render |
 
 ## Architecture
 
 ```
-React (localhost:3000)
-        |  REST / JSON
+React (Render Static Site)
+        |  REST / JSON over HTTPS, JWT in the Authorization header
         v
-Spring Boot (localhost:8080)
+Spring Boot in Docker (Render Web Service)
   Controller -> Service -> Repository (JPA)
-        |
+        |  TLS
         v
-      MySQL
+TiDB Cloud (MySQL-compatible)
 ```
 
 ## Project Structure
@@ -110,7 +114,7 @@ Open `http://localhost:3000`.
 
 ### Password reset in development
 
-No email service is connected. After "Forgot Password", copy the reset link from the backend console.
+No email service is connected. After "Forgot Password", copy the reset link from the backend console (in the live demo it appears only in the server logs).
 
 ### Tests
 
@@ -118,6 +122,23 @@ No email service is connected. After "Forgot Password", copy the reset link from
 cd backend/backend && ./mvnw test      # uses an in-memory H2 database
 cd frontend && npm test -- --watchAll=false
 ```
+
+## Deployment
+
+| Part | Service | URL |
+| --- | --- | --- |
+| Frontend | Render Static Site | https://personal-budget-tracker1.onrender.com |
+| Backend | Render Web Service, built with `backend/backend/Dockerfile` | https://personal-budget-tracker-dzni.onrender.com |
+| Database | TiDB Cloud Starter | private |
+
+| Variable | Set on | Purpose |
+| --- | --- | --- |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Backend | Database connection |
+| `JWT_SECRET` | Backend | Signs login tokens |
+| `FRONTEND_URL` | Backend | Allowed CORS origin and reset link address |
+| `REACT_APP_API_URL` | Frontend | Backend URL ending in `/api` |
+
+The static site uses a rewrite rule from `/*` to `/index.html` so that page refresh works.
 
 ## API Overview
 
@@ -160,7 +181,7 @@ Records link to a user through `user_id`. Ownership is enforced in the applicati
 - No rate limiting on login or password reset
 - Reset links are logged, not emailed
 - Creating expenses and income is not idempotent: a retried request creates a duplicate
-- API URL and allowed origin are fixed to localhost
+- The free backend sleeps when idle
 - `/api/ml` endpoints expect a separate service on port 8000 that is not in this repository
 
 ## Planned Improvements
@@ -169,7 +190,7 @@ Records link to a user through `user_id`. Ownership is enforced in the applicati
 - Idempotency keys for create requests
 - Foreign keys and versioned database migrations (Flyway)
 - Show income and remaining balance on the dashboard
-- Docker Compose setup and deployment
+- Docker Compose setup for local development
 
 ## Author
 
