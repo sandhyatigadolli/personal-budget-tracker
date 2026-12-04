@@ -51,8 +51,9 @@ function DashboardLayout() {
               fontSize: "20px",
             }}
           >
-            <span style={{ fontSize: "30px" }}>E</span>xpense{" "}
-            <span style={{ fontSize: "30px" }}>T</span>racker
+            <span style={{ fontSize: "30px" }}>P</span>ersonal{" "}
+<span style={{ fontSize: "30px" }}>B</span>udget{" "}
+<span style={{ fontSize: "30px" }}>T</span>racker
           </h2>
 
           <Divider
